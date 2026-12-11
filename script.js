@@ -47,6 +47,7 @@ const SHOP_CONFIG = {
     { id: "headlight", name: "Headlight Bulb / Assembly", price: 280 },
     { id: "headlight-tube", name: "Headlight Tube", price: 100 },
     { id: "led-tube", name: "LED Headlight Tube", minPrice: 250, maxPrice: 800 },
+    { id: "handle-t-repair", name: "Handle T Repair (Labour)", price: 250 },
   ],
 
   // Why Choose Us animated counters (easy to edit)
