@@ -33,8 +33,6 @@ const SHOP_CONFIG = {
     { id: "battery", name: "Bike Battery (4Ah / 5Ah)", price: 1250, placeholder: "Price on request" },
     { id: "spark-plug", name: "Spark Plug", price: 150, placeholder: "Price on request" },
     { id: "air-filter", name: "Air Filter", price: 220, placeholder: "Price on request" },
-    { id: "tyre", name: "Tyre (Tubeless / Tube-type)", price: 1650, placeholder: "Price on request" },
-    { id: "tube", name: "Inner Tube", price: 320, placeholder: "Price on request" },
     { id: "headlight", name: "Headlight Bulb / Assembly", price: 280, placeholder: "Price on request" },
     { id: "cable-set", name: "Clutch / Accelerator Cable", price: 180, placeholder: "Price on request" },
     { id: "engine-oil", name: "Engine Oil (1L)", price: 420, placeholder: "Price on request" },
