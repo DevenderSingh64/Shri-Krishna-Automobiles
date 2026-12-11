@@ -1270,9 +1270,20 @@ input:checked + .service-choice-card {
   text-align: right;
 }
 
+.part-status-tag.is-free {
+  color: var(--green);
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
 .part-price-input[readonly] {
   cursor: default;
   color: var(--gold);
+}
+
+.part-price-input.is-free[readonly] {
+  color: var(--green);
+  letter-spacing: 0.04em;
 }
 
 .part-price-input:focus {

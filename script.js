@@ -24,18 +24,24 @@ const SHOP_CONFIG = {
   },
 
   // Common parts for Step 3 of the Price Calculator
-  // Set `price: null` to display "Price on request / editable", OR set a numeric ₹ value (e.g. 350).
+  // Set `price: 0` for complimentary/free items, `null` for "Price on request", OR a numeric ₹ value.
   parts: [
-    { id: "brake-pads", name: "Brake Pads (Front Disc)", price: 350, placeholder: "Price on request" },
-    { id: "brake-shoes", name: "Brake Shoes (Drum)", price: 250, placeholder: "Price on request" },
-    { id: "clutch-plate", name: "Clutch Plate Set", price: 780, placeholder: "Price on request" },
-    { id: "chain-set", name: "Chain & Sprocket Kit", price: 1100, placeholder: "Price on request" },
-    { id: "battery", name: "Bike Battery (4Ah / 5Ah)", price: 1250, placeholder: "Price on request" },
-    { id: "spark-plug", name: "Spark Plug", price: 150, placeholder: "Price on request" },
-    { id: "air-filter", name: "Air Filter", price: 220, placeholder: "Price on request" },
-    { id: "headlight", name: "Headlight Bulb / Assembly", price: 280, placeholder: "Price on request" },
-    { id: "cable-set", name: "Clutch / Accelerator Cable", price: 180, placeholder: "Price on request" },
-    { id: "engine-oil", name: "Engine Oil (1L)", price: 420, placeholder: "Price on request" },
+    { id: "brake-shoe", name: "Brake Shoe", price: 150 },
+    { id: "brake-pads", name: "Brake Pads (Front Disc)", price: 350 },
+    { id: "clutch-plate", name: "Clutch Plate Set", price: 780 },
+    { id: "chain-set", name: "Chain & Sprocket Set", price: 650 },
+    { id: "race-wire", name: "Race Wire (Accelerator)", price: 120 },
+    { id: "meter-wire", name: "Meter Wire", price: 110 },
+    { id: "clutch-wire", name: "Clutch Wire", price: 110 },
+    { id: "battery", name: "Battery (4Ah / 5Ah)", price: 1250 },
+    { id: "seat-cover", name: "Seat Cover", price: 350 },
+    { id: "engine-oil", name: "Engine Oil (1L)", price: 400 },
+    { id: "washing", name: "Bike Washing", price: 50 },
+    { id: "bs6-scan", name: "BS6 Scan", price: 0 },
+    { id: "spark-plug", name: "Spark Plug", price: 120 },
+    { id: "side-mirror", name: "Side Mirror", price: 140 },
+    { id: "air-filter", name: "Air Filter", price: 220 },
+    { id: "headlight", name: "Headlight Bulb / Assembly", price: 280 },
   ],
 
   // Why Choose Us animated counters (easy to edit)
@@ -320,11 +326,13 @@ const SHOP_CONFIG = {
       editWrap.className = "part-editable-wrap";
 
       const tag = document.createElement("span");
-      tag.className = "part-status-tag";
+      tag.className = `part-status-tag${part.price === 0 ? " is-free" : ""}`;
       tag.textContent =
-        typeof part.price === "number"
-          ? "Starting price"
-          : "Price on request";
+        part.price === 0
+          ? "Complimentary"
+          : typeof part.price === "number"
+            ? "Starting price"
+            : "Price on request";
 
       const inputGroup = document.createElement("div");
       inputGroup.className = "part-price-input-group";
@@ -332,19 +340,26 @@ const SHOP_CONFIG = {
       const currencySpan = document.createElement("span");
       currencySpan.className = "part-currency";
       currencySpan.setAttribute("aria-hidden", "true");
-      currencySpan.textContent = "₹";
+      currencySpan.textContent = part.price === 0 ? "" : "₹";
 
       const priceInput = document.createElement("input");
-      priceInput.type = "number";
+      priceInput.type = part.price === 0 ? "text" : "number";
       priceInput.id = priceId;
-      priceInput.className = "part-price-input";
-      priceInput.min = "0";
-      priceInput.step = "10";
-      priceInput.inputMode = "numeric";
+      priceInput.className = `part-price-input${part.price === 0 ? " is-free" : ""}`;
+      if (part.price !== 0) {
+        priceInput.min = "0";
+        priceInput.step = "10";
+        priceInput.inputMode = "numeric";
+      }
       priceInput.readOnly = true;
       priceInput.placeholder = "On request";
-      priceInput.setAttribute("aria-label", `${part.name} starting price in rupees`);
-      if (typeof part.price === "number") {
+      priceInput.setAttribute(
+        "aria-label",
+        part.price === 0 ? `${part.name} free service` : `${part.name} starting price in rupees`
+      );
+      if (part.price === 0) {
+        priceInput.value = "FREE";
+      } else if (typeof part.price === "number") {
         priceInput.value = String(part.price);
       }
 
@@ -437,7 +452,7 @@ const SHOP_CONFIG = {
       let hasUnpricedPart = false;
 
       selectedParts.forEach((p) => {
-        if (p.price !== null && p.price > 0) {
+        if (p.price !== null && p.price >= 0) {
           partsSum += p.price;
         } else {
           hasUnpricedPart = true;
@@ -449,12 +464,16 @@ const SHOP_CONFIG = {
       summaryBike.textContent = bike;
       summaryService.textContent = `${service.label} (${formatINR(service.price)})`;
 
+      const formatPartLabel = (p) => {
+        if (p.price === 0) return `${p.name} (Free)`;
+        if (p.price !== null && p.price > 0) return `${p.name} (${formatINR(p.price)})`;
+        return `${p.name} (Price on request)`;
+      };
+
       if (selectedParts.length === 0) {
         summaryParts.textContent = "None selected";
       } else {
-        summaryParts.textContent = selectedParts
-          .map((p) => (p.price !== null && p.price > 0 ? `${p.name} (${formatINR(p.price)})` : `${p.name} (Price on request)`))
-          .join(", ");
+        summaryParts.textContent = selectedParts.map(formatPartLabel).join(", ");
       }
 
       summaryQuoteBadge.hidden = !hasUnpricedPart;
@@ -464,13 +483,7 @@ const SHOP_CONFIG = {
       const partLines =
         selectedParts.length === 0
           ? "None"
-          : selectedParts
-              .map((p) =>
-                p.price !== null && p.price > 0
-                  ? `${p.name} (${formatINR(p.price)})`
-                  : `${p.name} (Price on request)`
-              )
-              .join(", ");
+          : selectedParts.map(formatPartLabel).join(", ");
 
       const totalLabel = hasUnpricedPart
         ? `${formatINR(total)} + quoted part(s)`
@@ -554,13 +567,17 @@ const SHOP_CONFIG = {
           const tag = row?.querySelector(".part-status-tag");
 
           if (cb) cb.checked = false;
-          if (inp) inp.value = typeof part.price === "number" ? String(part.price) : "";
+          if (inp) {
+            inp.value = part.price === 0 ? "FREE" : typeof part.price === "number" ? String(part.price) : "";
+          }
           if (row) row.classList.remove("is-selected");
           if (tag) {
             tag.textContent =
-              typeof part.price === "number"
-                ? "Starting price"
-                : "Price on request";
+              part.price === 0
+                ? "Complimentary"
+                : typeof part.price === "number"
+                  ? "Starting price"
+                  : "Price on request";
           }
         });
         updateSummary();
