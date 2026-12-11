@@ -18,7 +18,7 @@ const SHOP_CONFIG = {
   // Highlighted service packages (numeric values power the Price Calculator)
   services: {
     general: { label: "General Service", price: 699 },
-    half: { label: "Half Engine Work", price: 4999 },
+    half: { label: "Half Engine Work", price: 3499 },
     full: { label: "Full Engine Work", price: 10000 },
     none: { label: "Parts Only", price: 0 },
   },
@@ -554,7 +554,7 @@ const SHOP_CONFIG = {
         const formService = document.getElementById("booking-service");
         const serviceMap = {
           general: "General Service (₹699)",
-          half: "Half Engine Work (₹4,999)",
+          half: "Half Engine Work (₹3,499)",
           full: "Full Engine Work (₹10,000)",
         };
         if (formService && serviceMap[svcKey]) {
