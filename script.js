@@ -28,7 +28,7 @@ const SHOP_CONFIG = {
   parts: [
     { id: "brake-pads", name: "Brake Pads (Front Disc)", price: 350, placeholder: "Price on request" },
     { id: "brake-shoes", name: "Brake Shoes (Drum)", price: 250, placeholder: "Price on request" },
-    { id: "clutch-plate", name: "Clutch Plate Set", price: 850, placeholder: "Price on request" },
+    { id: "clutch-plate", name: "Clutch Plate Set", price: 780, placeholder: "Price on request" },
     { id: "chain-set", name: "Chain & Sprocket Kit", price: 1100, placeholder: "Price on request" },
     { id: "battery", name: "Bike Battery (4Ah / 5Ah)", price: 1250, placeholder: "Price on request" },
     { id: "spark-plug", name: "Spark Plug", price: 150, placeholder: "Price on request" },
