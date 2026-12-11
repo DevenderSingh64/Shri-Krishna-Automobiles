@@ -24,7 +24,7 @@ const SHOP_CONFIG = {
   },
 
   // Common parts for Step 3 of the Price Calculator
-  // Set `price: 0` for complimentary/free items, `null` for "Price on request", OR a numeric ₹ value.
+  // Set `price: 0` for free items, `minPrice`/`maxPrice` for ranges, `null` for quote, or a numeric ₹ value.
   parts: [
     { id: "brake-shoe", name: "Brake Shoe", price: 150 },
     { id: "brake-pads", name: "Brake Pads (Front Disc)", price: 350 },
@@ -42,6 +42,8 @@ const SHOP_CONFIG = {
     { id: "side-mirror", name: "Side Mirror", price: 140 },
     { id: "air-filter", name: "Air Filter", price: 220 },
     { id: "headlight", name: "Headlight Bulb / Assembly", price: 280 },
+    { id: "headlight-tube", name: "Headlight Tube", price: 100 },
+    { id: "led-tube", name: "LED Headlight Tube", minPrice: 250, maxPrice: 800 },
   ],
 
   // Why Choose Us animated counters (easy to edit)
@@ -283,6 +285,16 @@ const SHOP_CONFIG = {
 
     if (!partsContainer || !summaryTotalEl) return;
 
+    const hasRange = (item) =>
+      typeof item.minPrice === "number" && typeof item.maxPrice === "number";
+
+    const getTagLabel = (item) => {
+      if (item.price === 0) return "Complimentary";
+      if (hasRange(item)) return "Price range";
+      if (typeof item.price === "number") return "Starting price";
+      return "Price on request";
+    };
+
     // Track per-part state cleanly
     const partState = new Map(
       SHOP_CONFIG.parts.map((part) => [
@@ -292,6 +304,8 @@ const SHOP_CONFIG = {
           name: part.name,
           checked: false,
           price: typeof part.price === "number" ? part.price : null,
+          minPrice: typeof part.minPrice === "number" ? part.minPrice : null,
+          maxPrice: typeof part.maxPrice === "number" ? part.maxPrice : null,
         },
       ])
     );
@@ -327,12 +341,7 @@ const SHOP_CONFIG = {
 
       const tag = document.createElement("span");
       tag.className = `part-status-tag${part.price === 0 ? " is-free" : ""}`;
-      tag.textContent =
-        part.price === 0
-          ? "Complimentary"
-          : typeof part.price === "number"
-            ? "Starting price"
-            : "Price on request";
+      tag.textContent = getTagLabel(part);
 
       const inputGroup = document.createElement("div");
       inputGroup.className = "part-price-input-group";
@@ -343,10 +352,10 @@ const SHOP_CONFIG = {
       currencySpan.textContent = part.price === 0 ? "" : "₹";
 
       const priceInput = document.createElement("input");
-      priceInput.type = part.price === 0 ? "text" : "number";
+      priceInput.type = part.price === 0 || hasRange(part) ? "text" : "number";
       priceInput.id = priceId;
       priceInput.className = `part-price-input${part.price === 0 ? " is-free" : ""}`;
-      if (part.price !== 0) {
+      if (part.price !== 0 && !hasRange(part)) {
         priceInput.min = "0";
         priceInput.step = "10";
         priceInput.inputMode = "numeric";
@@ -355,10 +364,16 @@ const SHOP_CONFIG = {
       priceInput.placeholder = "On request";
       priceInput.setAttribute(
         "aria-label",
-        part.price === 0 ? `${part.name} free service` : `${part.name} starting price in rupees`
+        part.price === 0
+          ? `${part.name} free service`
+          : hasRange(part)
+            ? `${part.name} price range ${part.minPrice} to ${part.maxPrice} rupees`
+            : `${part.name} starting price in rupees`
       );
       if (part.price === 0) {
         priceInput.value = "FREE";
+      } else if (hasRange(part)) {
+        priceInput.value = `${part.minPrice}–${part.maxPrice}`;
       } else if (typeof part.price === "number") {
         priceInput.value = String(part.price);
       }
@@ -448,24 +463,31 @@ const SHOP_CONFIG = {
       const service = SHOP_CONFIG.services[serviceKey] || SHOP_CONFIG.services.general;
 
       const selectedParts = Array.from(partState.values()).filter((p) => p.checked);
-      let partsSum = 0;
+      let minPartsSum = 0;
+      let maxPartsSum = 0;
       let hasUnpricedPart = false;
 
       selectedParts.forEach((p) => {
-        if (p.price !== null && p.price >= 0) {
-          partsSum += p.price;
+        if (hasRange(p)) {
+          minPartsSum += p.minPrice;
+          maxPartsSum += p.maxPrice;
+        } else if (p.price !== null && p.price >= 0) {
+          minPartsSum += p.price;
+          maxPartsSum += p.price;
         } else {
           hasUnpricedPart = true;
         }
       });
 
-      const total = service.price + partsSum;
+      const minTotal = service.price + minPartsSum;
+      const maxTotal = service.price + maxPartsSum;
 
       summaryBike.textContent = bike;
       summaryService.textContent = `${service.label} (${formatINR(service.price)})`;
 
       const formatPartLabel = (p) => {
         if (p.price === 0) return `${p.name} (Free)`;
+        if (hasRange(p)) return `${p.name} (${formatINR(p.minPrice)}–${formatINR(p.maxPrice)})`;
         if (p.price !== null && p.price > 0) return `${p.name} (${formatINR(p.price)})`;
         return `${p.name} (Price on request)`;
       };
@@ -477,7 +499,13 @@ const SHOP_CONFIG = {
       }
 
       summaryQuoteBadge.hidden = !hasUnpricedPart;
-      animateTotal(total);
+      if (minTotal === maxTotal) {
+        animateTotal(minTotal);
+      } else {
+        if (totalAnimFrame) cancelAnimationFrame(totalAnimFrame);
+        currentDisplayedTotal = minTotal;
+        summaryTotalEl.textContent = `${formatINR(minTotal)} – ${formatINR(maxTotal)}`;
+      }
 
       // Build WhatsApp message link
       const partLines =
@@ -485,9 +513,14 @@ const SHOP_CONFIG = {
           ? "None"
           : selectedParts.map(formatPartLabel).join(", ");
 
+      const baseTotalText =
+        minTotal === maxTotal
+          ? formatINR(minTotal)
+          : `${formatINR(minTotal)} – ${formatINR(maxTotal)}`;
+
       const totalLabel = hasUnpricedPart
-        ? `${formatINR(total)} + quoted part(s)`
-        : formatINR(total);
+        ? `${baseTotalText} + quoted part(s)`
+        : baseTotalText;
 
       const message = [
         `Hello ${SHOP_CONFIG.businessName},`,
@@ -568,16 +601,18 @@ const SHOP_CONFIG = {
 
           if (cb) cb.checked = false;
           if (inp) {
-            inp.value = part.price === 0 ? "FREE" : typeof part.price === "number" ? String(part.price) : "";
+            inp.value =
+              part.price === 0
+                ? "FREE"
+                : hasRange(part)
+                  ? `${part.minPrice}–${part.maxPrice}`
+                  : typeof part.price === "number"
+                    ? String(part.price)
+                    : "";
           }
           if (row) row.classList.remove("is-selected");
           if (tag) {
-            tag.textContent =
-              part.price === 0
-                ? "Complimentary"
-                : typeof part.price === "number"
-                  ? "Starting price"
-                  : "Price on request";
+            tag.textContent = getTagLabel(part);
           }
         });
         updateSummary();
