@@ -19,7 +19,7 @@ const SHOP_CONFIG = {
   services: {
     general: { label: "General Service", price: 699 },
     half: { label: "Half Engine Work", price: 3499 },
-    full: { label: "Full Engine Work", price: 10000 },
+    full: { label: "Full Engine Work", price: 9999 },
     none: { label: "Parts Only", price: 0 },
   },
 
@@ -560,7 +560,7 @@ const SHOP_CONFIG = {
         const serviceMap = {
           general: "General Service (₹699)",
           half: "Half Engine Work (₹3,499)",
-          full: "Full Engine Work (₹10,000)",
+          full: "Full Engine Work (₹9,999)",
         };
         if (formService && serviceMap[svcKey]) {
           formService.value = serviceMap[svcKey];
