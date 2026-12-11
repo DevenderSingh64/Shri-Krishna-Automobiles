@@ -44,7 +44,7 @@ const SHOP_CONFIG = {
   stats: {
     happyCustomers: 2500,
     bikesRepaired: 5000,
-    yearsExperience: 12,
+    yearsExperience: 18,
   },
 
   // Sample reviews (replace with real customer reviews anytime)
